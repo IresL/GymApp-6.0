@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gymapp
+  datasource:
+    url: jdbc:postgresql://localhost:5432/gymdb
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+# JWT / CORS
+jwt:
+  secret: "change-me-please-change-me-please-change-me-32+"
+  expirationMinutes: 60
+
+cors:
+  allowed-origins: "*"
+
+# Actuator / Metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: INFO
+
+
+  profiles:
+    active: dev
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+workload-service:
+  base-url: http://localhost:0 # will be overridden by Eureka + load-balancing in real setup
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      workloadService:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+
